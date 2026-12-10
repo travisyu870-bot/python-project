@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+report/fonts/
+*.aux
+*.log
+*.out
+*.synctex.gz
+report/homework_project2/

@@ -1,5 +1,14 @@
 # python项目
 
+## 第二次作业：分类器可视化
+
+[Project 2 项目目录](project2/) 包含完整代码、小型原始数据、八张静态图、学习回放动画与学校模板报告。进入该目录后运行 `python run_all.py` 即可复现。
+
+- [实验报告 PDF](project2/report.pdf)
+- [运行方法和结果说明](project2/README.md)
+
+以下为第一次作业的说明。
+
 这份作业包括 12 道 NumPy 练习和 OpenCLIP ViT-B-32 图像编码器的六组实现。代码、运行结果和报告的使用方法如下。
 
 代码仓库：https://github.com/travisyu870-bot/python-project
