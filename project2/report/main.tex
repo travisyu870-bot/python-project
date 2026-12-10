@@ -1,0 +1,301 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+% This template can be modified according to the specific requirements of your experiment or project.
+% Produced by: Chao Fan and Kewei Ou, AI School of SZU
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+\IfFileExists{fonts/NotoSerifCJKsc-Regular.otf}{%
+  \setCJKmainfont{NotoSerifCJKsc-Regular.otf}[Path=fonts/,AutoFakeBold=2]%
+}{%
+  \setCJKmainfont{Noto Serif CJK SC}[AutoFakeBold=2]%
+} % 设置中文字体（Overleaf自带Noto字体）
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{graphicx}    % 插入图片
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线等图形
+\usetikzlibrary{calc}    % 坐标计算
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H]参数）
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告} % 左侧页眉文字
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+
+\usepackage{amsmath,amssymb,booktabs,array,tabularx}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={分类器可视化实验报告},pdfauthor={俞亚楠}}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\figfile}[3]{%
+\begin{figure}[H]\centering
+\includegraphics[width=#2\linewidth]{figures/#1.png}
+{\small\caption{#3}}\end{figure}}
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+    
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{分类器可视化}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能（IEEE02班）}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{俞亚楠}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025280566}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年12月10日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月10日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+% Experiment Objectives
+
+
+
+\section{Objectives}
+使用Matplotlib展示Iris分类器的预测区域和概率，比较逻辑回归与随机森林，
+再用三个特征观察二分类模型的分界平面。拓展部分回放附件保存的模型参数，
+检查边界随epoch的变化，并将重新计算的准确率与附件记录逐项核对。
+
+\section{Overview}
+Iris包含三类花，每类50条。二维比较使用花瓣长度与花瓣宽度，
+按类别分层划分105条训练数据和45条验证数据，随机种子为42。
+StandardScaler只在训练数据上拟合，再用于验证数据和网格输入。
+两种分类器沿用附件参数，使用同一划分、坐标范围和$120\times160$网格。
+图中的大点表示全部150朵真实花；验证准确率只计算预先留出的45条数据。
+
+三维部分只保留versicolor和virginica，按萼片宽度、花瓣长度、花瓣宽度排列特征。
+二分类模型使用全部100条数据和原始厘米单位拟合，因此三维图用于解释已拟合模型的几何结构。
+小探针点是人为选择的输入位置，与真实花朵分别标识。
+
+\section{Implementations}
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+部分 & 实现内容 \\\midrule
+Task 1 & contourf绘制获胜类别，scatter叠加真实样本；每个概率列单独绘图，色条统一为0到1。\\
+Task 2 & 从coef\_和intercept\_读取平面参数，解出坐标网格并用plot\_surface绘制。\\
+Task 3 & 在三维空间取1053个探针；按classes\_查找virginica列，以灰度表示其概率。\\
+Task 4 & 加载301组$(W,b)$，逐帧更新分类图；保存0、15、300轮关键帧、曲线与61帧GIF。\\
+\bottomrule\end{tabularx}
+
+二维网格先展开为$[19200,2]$，预测后把类别恢复为$[120,160]$，
+概率恢复为$[120,160,3]$。三维线性分数为
+\[
+s=-0.606888x_2+2.794962x_3+2.437415x_4-15.980358.
+\]
+$P(\mathrm{virginica})=0.5$对应$s=0$。实现中沿绝对系数最大的轴解方程，
+降低除数过小的风险，并裁掉显示范围之外的平面部分。
+
+\newpage
+\section{Results}
+\subsection{Task 1：二维分类区域}
+两图背景的浅、中、深灰分别表示setosa、versicolor和virginica的预测区域；
+圆、三角、方形表示真实类别。两种模型使用相同坐标和数据，便于直接比较。
+\figfile{logistic_regions}{0.82}{逻辑回归的获胜类别区域与真实花朵。验证集41/45正确，准确率91.1\%。}
+\figfile{forest_regions}{0.82}{随机森林的获胜类别区域与真实花朵。验证集43/45正确，准确率95.6\%。}
+逻辑回归的分界较平直，随机森林出现与坐标轴方向一致的阶梯区域。
+两者都容易区分setosa，主要重叠出现在versicolor与virginica之间。
+
+\newpage
+\subsection{Task 1：每类概率与验证结果}
+每幅图从左到右对应setosa、versicolor、virginica。灰度越深，
+模型给出的该类概率越高；所有面板使用相同的0到1色标。
+\figfile{logistic_probabilities}{1.0}{逻辑回归的三类概率。网格单位为厘米，概率层连续变化。}
+\figfile{forest_probabilities}{1.0}{随机森林的三类概率。树的划分使概率呈现分块变化。}
+获胜类别图只保留最大概率对应的标签；概率图还能看到从一个类别过渡到另一个类别的过程。
+例如，versicolor的高概率区域位于中间，virginica在较大花瓣尺寸处获得较高概率。
+这里的概率是模型输出，不能直接解释为已经校准的真实频率。
+
+下列混淆矩阵按setosa、versicolor、virginica排列；行是真实类别，列是预测类别，
+每个真实类别在验证集中都有15条。
+\[
+C_{\rm logistic}=\begin{bmatrix}15&0&0\\0&14&1\\0&3&12\end{bmatrix},\qquad
+C_{\rm forest}=\begin{bmatrix}15&0&0\\0&14&1\\0&1&14\end{bmatrix}.
+\]
+随机森林在本次划分中多判断正确2条，准确率高4.4个百分点。
+样本量只有45条，这一差异不足以说明它在其他划分中一定更好。
+
+\newpage
+\subsection{Task 2与Task 3：三维边界和概率}
+三个坐标依次为萼片宽度、花瓣长度、花瓣宽度，单位均为厘米。
+三角和方形是真实花朵；小圆点是探针，不计入样本准确率。
+\figfile{boundary_3d}{0.62}{Task 2：半透明平面上的两类概率相等；模型使用全部100条非setosa样本拟合。}
+\figfile{probability_3d}{0.66}{Task 3：同一模型的1053个探针，灰度表示$P(\mathrm{virginica})$，色条固定为0到1。}
+平面附近的概率接近0.5，两侧的概率向不同方向变化。
+这些图展示模型的三维预测结构，不是对留出数据进行的泛化评估。
+
+\newpage
+\subsection{Task 4：学习过程回放}
+拓展要回答的问题是：花朵位置不变时，保存的参数如何改变预测区域？
+回放沿用二维特征和训练集的标准化器，只读取附件中的参数，不重新训练模型。
+\figfile{learning_replay}{1.0}{固定网格上的0、15、300轮参数回放。背景表示该轮的预测类别，点形表示真实类别。}
+\figfile{learning_accuracy}{0.9}{所有301组参数重新计算的准确率。实线为训练集，虚线为验证集。}
+\noindent\begin{center}\begin{tabular}{rrr}
+\toprule 保存轮次 & 训练准确率 & 验证准确率\\\midrule
+0 & 26.7\% & 26.7\%\\
+15 & 70.5\% & 68.9\%\\
+300 & 97.1\% & 91.1\%\\\bottomrule
+\end{tabular}\end{center}
+第0轮的预测区域与真实类别差别较大，第15轮已有初步分离，
+第300轮能较好区分setosa，另两类仍有重叠。
+验证曲线后期有小幅回落，并不随训练轮次单调提高。
+重新计算的全部301行训练和验证准确率与附件CSV一致，误差小于$10^{-10}$个百分点。
+另外保存了每5轮一帧、共61帧的\file{learning_replay.gif}。
+
+\newpage
+\section{Discussion}
+\subsection{具体误分类与图形解释}
+两种模型都把原始数据第77行（从0开始编号）的versicolor判为virginica；
+其花瓣长度为5.0 cm、宽度为1.7 cm。
+第106行的virginica也都被判为versicolor，对应4.5 cm和1.7 cm。
+这两个点位于类别交叠处，说明只用两个特征仍会出现难以分开的样本。
+逻辑回归另外错判了第133行和第134行的virginica，随机森林在这两条上判断正确。
+完整行号、坐标与预测保存在\file{metrics.json}。
+
+二维比较的标准化器只使用训练数据，防止验证信息进入拟合过程。
+三维模型使用全部100条二分类数据，因此本报告没有把它的拟合结果当作验证准确率。
+三分类时virginica通常在第3列，当前二分类模型的类别顺序为$[1,2]$，对应第2列。
+绘图代码按类别ID查找概率列，避免把versicolor的概率标成virginica。
+
+\subsection{完成内容与检查}
+保留了课程的数据划分、两种分类器参数以及三维原始单位模型。
+项目新增四个必做绘图函数，完成可选回放接口，增加参数回放、静态关键帧和GIF导出，
+并输出混淆矩阵和误分类记录。原始数据和保存参数均来自课程附件。
+\file{verify_submission.py}检查了训练与验证索引不重叠、标准化器来源、
+平面上概率为0.5、调换概率列后类别映射仍正确、统一色标及非默认回放坐标。
+数值检查中，平面顶点的最大分数残差为$3.553\times10^{-15}$。
+八张静态输出均为灰度图，避免仅靠颜色区分真实类别。
+
+\subsection{局限与运行方法}
+这里只比较一次固定划分，后续可以用多次分层划分或交叉验证检查结果是否稳定。
+网格密度影响边界显示的精细程度，模型准确率仍应在留出数据上计算。
+三维视图有遮挡，进一步可增加固定高度的概率切片。
+本次没有做概率校准，因此不对输出概率的校准程度作结论。
+
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python main.py --completed
+python extension.py
+python verify_submission.py
+\end{verbatim}
+运行环境：Python 3.10.8、NumPy 1.26.4、Matplotlib 3.10.9、scikit-learn 1.7.2。
+代码、原始小型数据、八张静态图、动画和运行记录均在项目仓库中。
+\noindent 仓库：\url{https://github.com/travisyu870-bot/python-project/tree/main/project2}
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+% 绘制正文外框（包含批阅区域）
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick] 
+    ($(current page.north west)+(2cm,-3cm)$) 
+    rectangle 
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+% 批阅区
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+% 备注部分
+\noindent \textbf{备注：}
+
+% 框外的注释
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
+
+\end{document}

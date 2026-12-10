@@ -1,0 +1,38 @@
+$ python main.py --completed
+logistic validation accuracy 0.9111111111111111 (41/45)
+SAVED logistic_regions
+SAVED logistic_probabilities
+forest validation accuracy 0.9555555555555556 (43/45)
+SAVED forest_regions
+SAVED forest_probabilities
+SAVED boundary_3d
+SAVED probability_3d
+Unfinished plotting calls: 0
+
+$ python extension.py
+Task 4: all 301 recomputed accuracy rows match the supplied CSV.
+[
+  {
+    "epoch": 0,
+    "train_accuracy_percent": 26.666666666666668,
+    "validation_accuracy_percent": 26.666666666666668
+  },
+  {
+    "epoch": 15,
+    "train_accuracy_percent": 70.47619047619048,
+    "validation_accuracy_percent": 68.88888888888889
+  },
+  {
+    "epoch": 300,
+    "train_accuracy_percent": 97.14285714285714,
+    "validation_accuracy_percent": 91.11111111111111
+  }
+]
+
+$ python verify_submission.py
+PASS: fixed stratified split; training-only scaler; disjoint held-out rows
+PASS: boundary vertices have P = 0.5; max score residual = 3.553e-15
+PASS: probability column selected by class ID even with reversed columns
+PASS: fixed probability scales and non-default replay grid coordinates
+PASS: confusion matrices and error lists agree with held-out counts
+PASS: eight monochrome static outputs and 61 GIF frames

@@ -1,0 +1,295 @@
+{
+  "environment": {
+    "python": "3.10.8",
+    "numpy": "1.26.4",
+    "matplotlib": "3.10.9",
+    "scikit-learn": "1.7.2"
+  },
+  "feature_order_2d": [
+    "petal length (cm)",
+    "petal width (cm)"
+  ],
+  "train_indices": [
+    98,
+    68,
+    19,
+    143,
+    99,
+    145,
+    9,
+    46,
+    8,
+    102,
+    110,
+    1,
+    25,
+    78,
+    80,
+    125,
+    26,
+    29,
+    144,
+    70,
+    31,
+    123,
+    105,
+    122,
+    95,
+    6,
+    21,
+    16,
+    52,
+    89,
+    15,
+    17,
+    67,
+    64,
+    12,
+    45,
+    65,
+    146,
+    131,
+    0,
+    128,
+    47,
+    119,
+    36,
+    100,
+    62,
+    24,
+    135,
+    71,
+    113,
+    82,
+    41,
+    81,
+    137,
+    91,
+    103,
+    39,
+    96,
+    4,
+    86,
+    76,
+    59,
+    109,
+    83,
+    74,
+    136,
+    121,
+    34,
+    120,
+    54,
+    88,
+    118,
+    32,
+    115,
+    149,
+    87,
+    30,
+    117,
+    112,
+    44,
+    13,
+    126,
+    129,
+    114,
+    5,
+    142,
+    60,
+    124,
+    130,
+    48,
+    73,
+    90,
+    50,
+    72,
+    61,
+    27,
+    139,
+    92,
+    101,
+    11,
+    37,
+    79,
+    33,
+    94,
+    3
+  ],
+  "validation_indices": [
+    107,
+    63,
+    133,
+    56,
+    127,
+    140,
+    53,
+    69,
+    20,
+    141,
+    14,
+    38,
+    108,
+    116,
+    28,
+    148,
+    57,
+    10,
+    23,
+    18,
+    97,
+    7,
+    75,
+    104,
+    138,
+    51,
+    84,
+    93,
+    66,
+    35,
+    134,
+    132,
+    85,
+    49,
+    111,
+    40,
+    42,
+    2,
+    43,
+    77,
+    55,
+    22,
+    106,
+    147,
+    58
+  ],
+  "scaler_mean": [
+    3.784761904761905,
+    1.2057142857142857
+  ],
+  "scaler_scale": [
+    1.7755364556143083,
+    0.7738375086514726
+  ],
+  "models": {
+    "logistic": {
+      "classes": [
+        0,
+        1,
+        2
+      ],
+      "correct": 41,
+      "validation_count": 45,
+      "accuracy": 0.9111111111111111,
+      "confusion_matrix": [
+        [
+          15,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          1
+        ],
+        [
+          0,
+          3,
+          12
+        ]
+      ],
+      "errors": [
+        {
+          "iris_row": 133,
+          "petal_length_cm": 5.1,
+          "petal_width_cm": 1.5,
+          "actual": "virginica",
+          "predicted": "versicolor"
+        },
+        {
+          "iris_row": 134,
+          "petal_length_cm": 5.6,
+          "petal_width_cm": 1.4,
+          "actual": "virginica",
+          "predicted": "versicolor"
+        },
+        {
+          "iris_row": 77,
+          "petal_length_cm": 5.0,
+          "petal_width_cm": 1.7,
+          "actual": "versicolor",
+          "predicted": "virginica"
+        },
+        {
+          "iris_row": 106,
+          "petal_length_cm": 4.5,
+          "petal_width_cm": 1.7,
+          "actual": "virginica",
+          "predicted": "versicolor"
+        }
+      ]
+    },
+    "forest": {
+      "classes": [
+        0,
+        1,
+        2
+      ],
+      "correct": 43,
+      "validation_count": 45,
+      "accuracy": 0.9555555555555556,
+      "confusion_matrix": [
+        [
+          15,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          1
+        ],
+        [
+          0,
+          1,
+          14
+        ]
+      ],
+      "errors": [
+        {
+          "iris_row": 77,
+          "petal_length_cm": 5.0,
+          "petal_width_cm": 1.7,
+          "actual": "versicolor",
+          "predicted": "virginica"
+        },
+        {
+          "iris_row": 106,
+          "petal_length_cm": 4.5,
+          "petal_width_cm": 1.7,
+          "actual": "virginica",
+          "predicted": "versicolor"
+        }
+      ]
+    }
+  },
+  "binary_geometry": {
+    "feature_order": [
+      "sepal width (cm)",
+      "petal length (cm)",
+      "petal width (cm)"
+    ],
+    "fitted_rows": 100,
+    "classes": [
+      1,
+      2
+    ],
+    "coef": [
+      -0.606888486823193,
+      2.7949621561598517,
+      2.4374146967582386
+    ],
+    "intercept": -15.980358188671968,
+    "evaluation": "Geometry of a model fitted to all 100 non-setosa flowers; no held-out accuracy."
+  }
+}
