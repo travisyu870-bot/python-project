@@ -7,8 +7,8 @@
   {% if user.is_authenticated %}<a class="button" href="{% url 'blogs:new_post' %}">写一篇新文章 <span aria-hidden="true">↗</span></a>
   {% else %}<a class="button" href="{% url 'login' %}?next={% url 'blogs:new_post' %}">登录后写文章 <span aria-hidden="true">↗</span></a>{% endif %}
 </section>
-<section aria-labelledby="latest">
-  <div class="section-heading"><h2 id="latest">最新文章</h2><span>{{ posts|length }} 篇记录 · 按发布时间倒序</span></div>
+<section aria-labelledby="all-posts">
+  <div class="section-heading"><h2 id="all-posts">全部文章</h2><span>{{ posts|length }} 篇记录 · 发布时间从早到晚</span></div>
   {% for post in posts %}
     <article class="post-card">
       <div class="post-meta"><span>{{ post.owner.username }}</span><time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:'Y年m月d日 H:i' }}</time></div>

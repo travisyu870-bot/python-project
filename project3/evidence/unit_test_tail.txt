@@ -1,14 +1,63 @@
 Command: python manage.py test blogs --verbosity 2 --no-color
-Captured final output (earlier per-test lines were streamed to the terminal):
-ok
+Found 26 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, blogs, contenttypes, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying blogs.0001_initial... OK
+  Applying blogs.0002_chronological_order... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+test_add_and_edit_use_separate_templates (blogs.tests.BlogWorkflowTests) ... ok
+test_admin_can_add_two_posts_and_owner_is_recorded (blogs.tests.BlogWorkflowTests) ... ok
+test_admin_cannot_edit_another_users_post (blogs.tests.BlogWorkflowTests) ... ok
+test_anonymous_add_get_requires_login (blogs.tests.BlogWorkflowTests) ... ok
+test_anonymous_add_post_cannot_create (blogs.tests.BlogWorkflowTests) ... ok
+test_anonymous_detail_is_public (blogs.tests.BlogWorkflowTests) ... ok
+test_anonymous_edit_get_and_post_require_login (blogs.tests.BlogWorkflowTests) ... ok
+test_anonymous_home_shows_posts_from_both_users_in_date_order (blogs.tests.BlogWorkflowTests) ... ok
+test_blank_post_is_not_saved (blogs.tests.BlogWorkflowTests) ... ok
+test_duplicate_username_is_rejected (blogs.tests.BlogWorkflowTests) ... ok
+test_form_exposes_content_fields_only (blogs.tests.BlogWorkflowTests) ... ok
+test_home_orders_by_time_even_when_creation_ids_disagree (blogs.tests.BlogWorkflowTests) ... ok
+test_invalid_edit_does_not_change_existing_post (blogs.tests.BlogWorkflowTests) ... ok
+test_login_rejects_external_next_url (blogs.tests.BlogWorkflowTests) ... ok
+test_missing_post_is_404 (blogs.tests.BlogWorkflowTests) ... ok
+test_new_post_requires_csrf_token (blogs.tests.BlogWorkflowTests) ... ok
+test_other_user_edit_get_returns_404 (blogs.tests.BlogWorkflowTests) ... ok
+test_other_user_edit_post_is_rejected_before_form_binding (blogs.tests.BlogWorkflowTests) ... ok
+test_owner_can_edit_but_cannot_transfer_ownership_in_form (blogs.tests.BlogWorkflowTests) ... ok
+test_owner_is_assigned_on_server_when_client_forges_owner (blogs.tests.BlogWorkflowTests) ... ok
+test_post_text_is_escaped (blogs.tests.BlogWorkflowTests) ... ok
+test_real_login_and_post_logout (blogs.tests.BlogWorkflowTests) ... ok
+test_register_creates_account_and_signs_in (blogs.tests.BlogWorkflowTests) ... ok
 test_signed_in_reader_still_sees_every_users_posts (blogs.tests.BlogWorkflowTests) ... ok
 test_superuser_does_not_bypass_public_edit_owner_check (blogs.tests.BlogWorkflowTests) ... ok
 test_title_max_length_is_validated (blogs.tests.BlogWorkflowTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 4.193s
+Ran 26 tests in 4.145s
 
 OK
 Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
- OK
-System check identified no issues (0 silenced).

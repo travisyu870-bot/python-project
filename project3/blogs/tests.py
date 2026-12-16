@@ -25,9 +25,21 @@ class BlogWorkflowTests(TestCase):
     def test_anonymous_home_shows_posts_from_both_users_in_date_order(self):
         response = self.client.get(reverse('blogs:index'))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(list(response.context['posts'].values_list('pk',flat=True)), [self.newer.pk,self.older.pk])
-        self.assertContains(response, 'Alice public post')
-        self.assertContains(response, 'Bob public post')
+        html = response.content.decode()
+        self.assertLess(html.index(self.older.title), html.index(self.newer.title))
+
+    def test_home_orders_by_time_even_when_creation_ids_disagree(self):
+        # An older post imported later should still be first. Ties keep insertion order.
+        imported = BlogPost.objects.create(title='Imported note', text='Earlier', owner=self.bob)
+        same_time = BlogPost.objects.create(title='Same moment', text='Also public', owner=self.alice)
+        earlier = timezone.now() - timedelta(days=2)
+        BlogPost.objects.filter(pk__in=[imported.pk, same_time.pk]).update(date_added=earlier)
+        self.client.force_login(self.alice)
+        response = self.client.get(reverse('blogs:index'))
+        html = response.content.decode()
+        titles = [imported.title, same_time.title, self.older.title, self.newer.title]
+        positions = [html.index(title) for title in titles]
+        self.assertEqual(positions, sorted(positions))
 
     def test_anonymous_detail_is_public(self):
         self.assertContains(self.client.get(self.older.get_absolute_url()), 'First paragraph.')

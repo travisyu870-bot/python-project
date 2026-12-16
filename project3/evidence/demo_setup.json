@@ -5,6 +5,7 @@
       "id": 1,
       "title": "把一个功能拆成几个小问题",
       "owner": "course_admin",
+      "sample_published_at": "2026-12-14T09:00:00+08:00",
       "admin_add_response": 302,
       "admin_add_log": true
     },
@@ -12,6 +13,7 @@
       "id": 2,
       "title": "理解登录和文章归属",
       "owner": "course_admin",
+      "sample_published_at": "2026-12-14T10:30:00+08:00",
       "admin_add_response": 302,
       "admin_add_log": true
     }
@@ -20,5 +22,6 @@
     "course_admin",
     "reader"
   ],
+  "requested_sample_date": "2026-12-14",
   "transport": "Django HTTP client with CSRF checks; real admin login/add views"
 }

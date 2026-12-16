@@ -14,13 +14,15 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_demo
+python manage.py seed_demo --post-date 2026-12-14
 python manage.py runserver
 ```
 
 访问 http://127.0.0.1:8000/ 。虚拟环境也可不激活，直接使用其中的Python执行命令。macOS/Linux激活命令为 `source .venv/bin/activate`。
 
-`seed_demo` 创建仅供本地作业演示的账号：
+在空数据库执行上述命令，两篇示例短文的发布日期分别为 2026 年 12 月 14 日 09:00 和 10:30，与报告首页截图一致。省略 `--post-date` 时使用创建时间。该参数只设置新建示例文章的日期，不修改已有文章、后台操作日志或常规发文时间。
+
+以下账号仅用于本地演示。
 
 | 账号 | 身份 | 示例密码 |
 | --- | --- | --- |
@@ -38,7 +40,7 @@ python manage.py runserver
 | Blog项目、blogs应用、BlogPost模型 | Blog/、blogs/、blogs/models.py |
 | 标题、正文和添加时间 | title、text、date_added |
 | 超级用户和管理后台的两篇短文 | admin.py、seed_demo及evidence/demo_setup.json |
-| 首页按日期展示全部文章 | index视图使用模型的倒序排序，不按当前用户过滤 |
+| 首页按时间顺序展示全部文章 | 按 `date_added` 从早到晚排列，同一时刻按主键升序排列，访客和登录用户看到相同的文章列表 |
 | 独立的发布与编辑表单 | new_post/edit_post视图、独立URL和两个模板，共用内容字段ModelForm |
 | 所有文章公开可读 | 首页和详情页无需登录 |
 | 登录后才能发布和编辑 | login_required装饰器；登录、注册、POST退出 |
@@ -55,11 +57,11 @@ python manage.py test blogs --verbosity 2
 python verify_demo.py
 ```
 
-实际运行25项测试全部通过。测试覆盖公开阅读、日期排序、独立表单、匿名访问、作者编辑、伪造作者字段、越权GET/POST、处理表单前的归属检查、CSRF、文本转义、注册和退出，以及管理站点添加记录。
+26 项测试全部通过，完整输出见 [测试记录](evidence/unit_test_tail.txt)。排序测试包含两种情况，一种是文章入库较晚但发布时间较早，另一种是两篇文章的发布时间完全相同。权限测试检查未登录访问、作者修改、伪造作者字段和非作者提交，验证归属不符时表单不会被创建。其余测试覆盖管理站点、注册、退出、表单校验、CSRF 和文本转义。
 
 `verify_demo.py` 在真实本地数据库中使用带CSRF检查的HTTP客户端执行13步流程，记录200/302/404/403响应，并断言被拒绝的请求没有修改正文。其临时文章和会话变更在事务结束时回滚；初始示例文章保留。自定义演示密码时可用环境变量BLOG_DEMO_PASSWORD提供同一个密码。
 
-浏览器也已实际完成匿名阅读、作者登录、发布、修改、切换reader阅读和访问他人编辑URL等操作。页面测试另外创建了一篇标题为“一次完整的博客功能检查（已更新）”的文章，保留在本次本地演示数据库中；新的数据库通过seed_demo初始化两篇文章即可。
+浏览器验证时，先以 `course_admin` 发布第三篇文章，把标题改为“一次完整的博客功能检查（已更新）”，再切换到 `reader` 阅读同一篇文章。访问它的编辑地址返回 404。报告的首页截图来自仅含两篇示例文章的干净数据库，发布和编辑截图来自另一次表单操作。项目不依赖外部数据集。
 
 ## 结构
 
@@ -79,7 +81,7 @@ SQLite数据库在运行migrate时创建，不提交已登录会话或本地数�
 
 ## 报告与环境
 
-报告沿用学校的A4、12pt、1英寸页边距、正式封面、五个章节和教师批阅页。报告中的界面截图来自实际浏览器操作，HTTP状态来自实际执行的验证脚本。
+查看[实验报告](report.pdf)和[LaTeX 源码](report/main.tex)。报告采用课程模板，包含封面、五个正文章节和教师批阅页。截图来自浏览器操作，HTTP 状态来自[验证脚本的运行记录](evidence/http_workflow.json)。
 
 将report目录中的main.tex、.latexmkrc、README.md与figures文件夹上传到Overleaf，选择XeLaTeX编译。Noto Serif CJK SC为模板字体，Overleaf可直接使用；本地fonts目录是可选字体文件，不包含在上传包中。
 

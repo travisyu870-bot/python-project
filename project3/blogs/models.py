@@ -11,7 +11,7 @@ class BlogPost(models.Model):
                               related_name='blog_posts', verbose_name='作者')
 
     class Meta:
-        ordering = ['-date_added', '-pk']
+        ordering = ['date_added', 'pk']
         verbose_name = '文章'
         verbose_name_plural = '文章'
 
