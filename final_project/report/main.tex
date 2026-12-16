@@ -1,0 +1,331 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+% This template can be modified according to the specific requirements of your experiment or project.
+% Produced by: Chao Fan and Kewei Ou, AI School of SZU
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+\IfFileExists{fonts/NotoSerifCJKsc-Regular.otf}{%
+\setCJKmainfont{NotoSerifCJKsc-Regular.otf}[Path=fonts/,AutoFakeBold=2]%
+\setCJKmonofont{NotoSerifCJKsc-Regular.otf}[Path=fonts/]%
+}{\setCJKmainfont{Noto Serif CJK SC}[AutoFakeBold=2]%
+\setCJKmonofont{Noto Serif CJK SC}} % 设置中文字体（Overleaf自带Noto字体）
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{graphicx}    % 插入图片
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线等图形
+\usetikzlibrary{calc}    % 坐标计算
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H]参数）
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告} % 左侧页眉文字
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+
+\usepackage{amsmath,array,tabularx,booktabs,listings}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={OpenCLIP 图文双向检索实验报告},pdfauthor={俞亚楠}}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,breaklines=true,showstringspaces=false}
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+    
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{OpenCLIP 图文双向检索}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能（IEEE02班）}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{俞亚楠}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025280566}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年12月16日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月16日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+% Experiment Objectives
+
+
+
+\renewcommand{\figurename}{图}
+\section{Objectives}
+输入一条描述，从图库中找到最匹配的图片。反过来，输入一张图片，从已有的图文记录中找出与它最匹配的图注和新闻标题。两个方向共用一组特征，区别在于沿相似度矩阵的哪一个方向查找。
+
+本实验用 NumPy 补全 OpenCLIP ViT-B-32 的前向推理。验证分两步进行。先把分词结果和两路特征与课程提供的参考值逐项比较，再检查检索排名。这样，即使某个样例碰巧排对了，也能发现计算过程中的偏差。
+
+\section{Overview}
+\textbf{数据与模型。} 课程附件中的 \file{openclip.npz} 包含微调后的 151,277,313 个 FP32 参数和 BPE 合并规则。本次直接使用这些权重进行推理。附件的 \file{data.csv} 有 20,000 条记录，本地可直接运行的示例库包含 10 张图片及各自的图注和标题。每次查询比较的候选数都是 10。
+
+\medskip
+\noindent\textbf{两条编码路径。} 图片和文本的输入形状不同，经过各自的 Transformer 后，都得到长度为 512 的单位向量。下表中的 $B$ 表示批量大小。
+\medskip
+
+\noindent\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+处理环节 & 图像编码器 & 文本编码器\\\midrule
+输入 & $B\times3\times224\times224$ & $B\times77$ 个整数 ID\\
+序列 & 49 个图块和 1 个 CLS & 起始符、正文、结束符及填充\\
+层数与宽度 & 12 层，宽度 768 & 12 层，宽度 512\\
+注意力 & 12 个头，可见全部位置 & 8 个头，只看当前及之前位置\\
+特征汇总 & 取第一个位置的 CLS & 取首个 EOT 所在位置\\
+投影与归一化 & $768\to512$，逐行归一化 & $512\to512$，逐行归一化\\\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{实现范围。} 保留课程提供的预处理、权重加载和测试入口。在
+\file{image_encoder.py} 中完成练习 01 至 06，在 \file{text_encoder.py} 中完成练习 07，在 \file{clip.py} 中完成练习 08 和 09，共补全 45 个步骤。模型计算使用基础数组运算，图像读入和裁剪使用 Pillow。
+
+\medskip
+\noindent\textbf{运行环境}\quad Python 3.10.8，NumPy 1.26.4，Pillow 12.3.0。\par
+\noindent\textbf{项目仓库}\par
+\noindent{\small\url{https://github.com/travisyu870-bot/python-project/tree/main/final_project}}
+
+\medskip
+\noindent\textbf{复现方法。} 进入仓库的 \file{final_project} 目录，安装依赖并从课程压缩包恢复数据。原版测试检查参考值和指定用例，补充脚本将相似度矩阵及对照实验结果写入 \file{evidence/metrics.json}。
+\begin{lstlisting}
+python -m pip install -r requirements.txt
+python tools/prepare_data.py
+python test.py --check
+python tools/evaluate.py
+\end{lstlisting}
+
+\newpage
+\section{Implementations}
+\subsection{图块的顺序和像素的顺序}
+图像先按短边缩放并在中心裁出 $224\times224$ 的区域。每个图块的边长为 32 像素，因此每行有 7 个图块。若先将整幅图按行展平，再每 3072 个数切成一组，得到的像素就不属于同一块正方形区域。
+
+\medskip
+\noindent\begin{minipage}[c]{0.39\linewidth}
+\centering\includegraphics[width=0.96\linewidth]{figures/patches.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}
+\refstepcounter{figure}\label{fig:grid}
+\textbf{图 \thefigure\quad 熊猫样本的图块坐标}\par\smallskip
+图中行列编号均从 0 开始。第 $r$ 行、第 $c$ 列对应的图块序号为 $7r+c$。例如中心块的序号为 24，加入 CLS 后位于序列下标 25。\par\smallskip
+每块保留三个颜色通道，展开后有 $3\times32\times32=3072$ 个数。为便于打印，图中只展示亮度。
+\end{minipage}
+
+\begin{lstlisting}
+grid = images.reshape(images.shape[0], 3, 7, 32, 7, 32)
+grid = grid.transpose(0, 2, 4, 1, 3, 5)
+patches = grid.reshape(images.shape[0], 49, 3072)
+\end{lstlisting}
+这里的轴交换把图块行、图块列移到通道和块内像素之前。每块乘以转置后的卷积权重得到 768 维特征，再在序列开头加入 CLS，并加上位置向量。
+
+\subsection{两路编码器共用的注意力}
+线性层一次算出 $Q,K,V$，再把最后一维拆成多个宽度为 64 的头。每个头在最后一维计算权重，同一行对应同一查询位置。
+\[
+ A=\frac{QK^{\mathsf T}}{\sqrt{64}}+M,\qquad
+ P_{ij}=\frac{\exp(A_{ij}-m_i)}{\sum_k\exp(A_{ik}-m_i)},\qquad
+ m_i=\max_j A_{ij}.
+\]
+图像端的 $M$ 为零。文本端把未来位置的分数置为 $-10^9$，使其权重接近零。每行减去最大值后，指数的输入不大于零。用 $PV$ 汇总各位置的信息，合并各头并做输出投影。
+
+每个块在注意力和前馈网络之前分别做 LayerNorm，两条分支各加回自己的输入。前馈层先将宽度扩大到四倍，经过 GELU 后再投影回原宽度。
+
+\newpage
+\subsection{文本汇总与双向损失}
+每条候选文本由图注和标题拼接而成。分词器在首尾加入 49406 和 49407，不足 77 位时补零，超长时把最后一位设为结束符。编码器逐行查找第一个 49407，取出该处的特征。若选最后一列，较短句子取到的通常是填充位置。
+
+普通线性层的权重按“输出维、输入维”保存，所以计算时使用转置。两路最终投影矩阵按“输入维、输出维”保存，直接相乘即可。各行除以自身的二范数，分母下限取 $10^{-12}$。
+
+令 $U$ 为图像特征，$V$ 为文本特征。相似度 $S=UV^{\mathsf T}$ 的第 $i$ 行给出图片 $i$ 对所有文本的分数，第 $j$ 列给出文本 $j$ 对所有图片的分数。对于顺序配对的 $B$ 个样本，正确匹配在对角线。权重中保存的缩放参数取指数后为 100，因此 $Z=100S$。
+\[
+ C(Z)=\frac{1}{B}\sum_{i=1}^{B}
+ \left[\log\sum_{j=1}^{B}\exp(Z_{ij}-m_i)-(Z_{ii}-m_i)\right],
+ \quad m_i=\max_j Z_{ij}.
+\]
+两个方向的候选集合不同，最终取 $\mathcal{L}=[C(Z)+C(Z^{\mathsf T})]/2$。检索时只比较分数大小，正数缩放不会改变排序。
+
+\section{Results}
+\subsection{与课程参考值逐项比较}
+执行 \texttt{python test.py --check}。10 条文本的 770 个 token ID 全部一致。两路输出均为 $10\times512$，下表列出 5120 个分量与教师 FP32 参考值之间的误差。最后一列衡量单位长度的偏差。
+
+\medskip
+\noindent\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+输出 & 最大绝对误差 & 平均绝对误差 & 最大范数偏差\\\midrule
+图像 & $3.67\times10^{-7}$ & $5.99\times10^{-8}$ & $5.96\times10^{-8}$\\
+文本 & $2.76\times10^{-7}$ & $4.33\times10^{-8}$ & $5.96\times10^{-8}$\\\bottomrule
+\end{tabularx}
+
+\medskip
+课程检查采用的绝对容差为 $5\times10^{-5}$，相对容差为 $5\times10^{-4}$。两路特征都通过了检查。另将前两张图一起编码，与逐张计算相比，最大绝对差为 $6.71\times10^{-8}$。
+
+在同一批次中复制一条文本，只改动首个 EOT 之后的三个位置，其中一处再放入一个 EOT。两行输出的最大绝对差为 0。这个结果与因果掩码及首个 EOT 的取法一致。
+
+\newpage
+\subsection{十组检索结果}
+图 \ref{fig:matrix} 的行是图片，列是文本，编号均按 \file{cases.json} 中的图库顺序从 01 开始。颜色越深，余弦相似度越高。对角线的平均值为 0.7822，其余 90 个位置的平均值为 0.5475。
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.97\linewidth]{figures/similarity.pdf}
+\caption{图文余弦相似度矩阵。按列查找图片，按行查找图注。}\label{fig:matrix}
+\end{figure}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lXcrcr@{}}\toprule
+用例 & 查询主题 & 第一名 & 得分 & 第二名 & 两者分差\\\midrule
+T2I-01 & 居家肖像 & I01 & 0.7769 & I10 & 0.1166\\
+T2I-02 & 冰淇淋 & I02 & 0.7938 & I07 & 0.1868\\
+T2I-03 & 历史肖像 & I03 & 0.7799 & I01 & 0.1966\\
+T2I-04 & 服装店 & I04 & 0.7432 & I01 & 0.1062\\
+T2I-05 & 水面鸟群 & I05 & 0.7797 & I09 & 0.2033\\
+I2T-01 & 两位创始人 & T06 & 0.7936 & T04 & 0.2384\\
+I2T-02 & 老爷车 & T07 & 0.7899 & T02 & 0.1829\\
+I2T-03 & 熊猫 & T08 & 0.8119 & T02 & 0.2252\\
+I2T-04 & 素描 & T09 & 0.7778 & T10 & 0.1539\\
+I2T-05 & 画作修复 & T10 & 0.7751 & T09 & 0.0962\\\bottomrule
+\end{tabularx}
+
+\medskip
+前五个用例按文本查图片，后五个按图片查文本，第一名均与课程指定的文章编号一致。分差最小的是 I2T-05。画作修复图片对本条说明的分数为 0.7751，对素描展览说明的分数为 0.6789，二者相差 0.0962。
+
+\newpage
+\subsection{自由输入与返回结果}
+图 \ref{fig:examples} 选取四个图库样本。下表的六条查询均重新分词和编码，未用原始图注作查询。每次从相同的 10 张候选图片中选择得分最高的一张。
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.94\linewidth]{figures/examples.pdf}
+\caption{预处理后的输入示例，依次为居家肖像、历史肖像、熊猫和老爷车。}\label{fig:examples}
+\end{figure}
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}Xlrrr@{}}\toprule
+输入短语 & 第一名 & 最高分 & 次高分 & 分差\\\midrule
+a giant panda & 熊猫 & 0.75774 & 0.57941 & 0.17832\\
+a flock of birds over water & 水面鸟群 & 0.73914 & 0.58695 & 0.15219\\
+an old car & 老爷车 & 0.65945 & 0.52660 & 0.13284\\
+a bowl of ice cream & 冰淇淋 & 0.75595 & 0.58726 & 0.16870\\
+a portrait & 居家肖像 & 0.64439 & 0.64432 & 0.00007\\
+a bicycle on the moon & 老爷车 & 0.53861 & 0.52729 & 0.01131\\\bottomrule
+\end{tabularx}}
+
+\medskip
+以 \texttt{a giant panda} 为例，命令行先返回 I08 的图片路径。再将同一文件传给 \texttt{--image}，返回的图注为“A panda relaxing at the Chengdu Research Base of Giant Panda Breeding.”，同时返回配对的新闻标题。图注来自图库已有记录。两个方向的导出文件均与目标记录相符。
+
+\section{Discussion}
+\textbf{配对关系对损失的影响。} 保持图像顺序不变，把文本循环左移一位，候选内容完全相同，但正确配对离开了对角线。此时对称损失由 $1.29219\times10^{-5}$ 升至 23.01335。若把两路输入都换成相同的单位基向量，十个候选等分，实测损失为 2.302585，与 $\log 10$ 一致。
+
+\medskip
+\noindent\textbf{只看第一名的局限。} 查询 \texttt{a portrait} 时，两张肖像的得分仅相差约 0.000069。换成“月球上的自行车”，库中没有对应图片，程序仍选出了老爷车。只返回第一名会掩盖歧义和候选缺失。实际应用中可以同时展示前几名，再用额外的无匹配样本确定是否提示“未找到合适结果”。
+
+\medskip
+以上 10 个指定用例经过预先筛选，结果只能说明本地实现通过了这些检查。若要评估完整图库，需要补齐所有图片及配对文本，另选未参与筛选的查询，分别统计两个方向的检索命中率。
+
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+% 绘制正文外框（包含批阅区域）
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick] 
+    ($(current page.north west)+(2cm,-3cm)$) 
+    rectangle 
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+% 批阅区
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+% 备注部分
+\noindent \textbf{备注：}
+
+% 框外的注释
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
+
+\end{document}
