@@ -1,0 +1,16 @@
+[
+  {
+    "direction": "text_to_image",
+    "query": "a giant panda",
+    "match": "n24_017ea726-ccc3-5ace-840d-11dac408bbea",
+    "cosine": 0.7577353715896606,
+    "export_verified": true
+  },
+  {
+    "direction": "image_to_text",
+    "query": "demo_data/images/n24_017ea726-ccc3-5ace-840d-11dac408bbea.jpg",
+    "match": "n24_017ea726-ccc3-5ace-840d-11dac408bbea",
+    "cosine": 0.8118861317634583,
+    "export_verified": true
+  }
+]
