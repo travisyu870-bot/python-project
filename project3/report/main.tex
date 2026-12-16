@@ -13,7 +13,9 @@
 \usepackage{xeCJK}       % 中文字体支持
 \IfFileExists{fonts/NotoSerifCJKsc-Regular.otf}{%
 \setCJKmainfont{NotoSerifCJKsc-Regular.otf}[Path=fonts/,AutoFakeBold=2]%
-}{\setCJKmainfont{Noto Serif CJK SC}[AutoFakeBold=2]} % 设置中文字体（Overleaf自带Noto字体）
+\setCJKmonofont{NotoSerifCJKsc-Regular.otf}[Path=fonts/]%
+}{\setCJKmainfont{Noto Serif CJK SC}[AutoFakeBold=2]%
+\setCJKmonofont{Noto Serif CJK SC}} % 设置中文字体（Overleaf自带Noto字体）
 
 % ----------------------------
 % 页面设置与常用宏包
@@ -99,141 +101,122 @@
 % Experiment Objectives
 
 
-
 \section{Objectives}
-完成课程讲义第60页的19-1 Blog和19-5 Protected Blog：建立Blog项目、blogs应用，
-在管理站点添加两篇短文，并实现文章的公开阅读、登录发布和作者编辑。
-重点检查归属校验是否发生在处理编辑表单之前，以及其他账号的请求是否会改变文章。
+本实验完成课程练习 19-1 和 19-5。访客应能按发布时间从早到晚阅读所有人的文章。
+注册用户登录后可以发文，也可以修改自己的文章。实验还要验证，读者直接提交他人的编辑表单时，原文不会改变。
 
 \section{Overview}
-项目使用Django 5.2.20和SQLite。URL把请求交给视图，视图通过ORM读取或保存BlogPost，
-再由模板生成页面。文章按发布时间倒序排列，同一时刻按主键倒序，保证显示顺序稳定。
-首页与详情页展示全部公开文章，写入操作需要登录。
+项目名为 \texttt{Blog}，文章应用名为 \texttt{blogs}。运行环境为 Python 3.10.8、
+Django 5.2.20 和 SQLite。浏览器请求先由路由分发到视图，视图从数据库读出文章，
+或在校验表单后保存文章，再由模板生成页面。
 
+\medskip
 \noindent\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
-字段 & 用途\\\midrule
-title & 最长200字符的文章标题\\
-text & 文章正文，模板显示时转义HTML\\
-date\_added & 创建时自动保存的发布时间\\
-owner & 指向Django用户的外键，记录文章作者\\\bottomrule
+\texttt{BlogPost} 字段 & 用途与约束\\\midrule
+\texttt{title} & 文章标题，必填，最多 200 个字符。\\
+\texttt{text} & 文章正文，必填，显示时保留换行。\\
+\texttt{date\_added} & 创建时自动记录发布时间，修改正文时保持不变。\\
+\texttt{owner} & 通过外键关联用户，记录文章的作者。\\\bottomrule
 \end{tabularx}
 
 \section{Implementations}
-\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
-路径 & 行为\\\midrule
-\file{/}、\file{/posts/<id>/} & 公开列表与详情\\
-\file{/posts/new/} & 独立发布页面，验证后由服务器填写作者\\
-\file{/posts/<id>/edit/} & 独立编辑页面，先按ID及当前用户检索文章\\
-\file{/accounts/} & 注册、登录和POST退出\\
-\file{/admin/} & 超级用户管理自己的文章\\\bottomrule
-\end{tabularx}
+\noindent\textbf{公开阅读。} 首页查询所有作者的文章，按 \texttt{date\_added} 升序排列。
+两篇文章的时间完全相同时，按主键升序排列。详情页只按文章编号查询，因此访客和登录用户都能阅读。
 
-发布与编辑共用只含title、text的ModelForm，但使用不同视图、URL和模板。
-客户端提交owner字段不会改变作者。编辑视图的关键顺序为：
+\medskip
+\noindent\textbf{发布与编辑。} 两个页面分别使用 \file{new_post.html} 和
+\file{edit_post.html}。表单只接收标题和正文。新建时由服务器把当前用户写入
+\texttt{owner}，编辑时先同时核对文章编号和作者，再将提交内容绑定到已有文章。
+
 \begin{lstlisting}
 @login_required
 def edit_post(request, pk):
-    record = get_object_or_404(BlogPost, pk=pk,
-                              owner=request.user)
-    form = BlogPostForm(request.POST
-        if request.method == 'POST' else None,
+    record = get_object_or_404(BlogPost, pk=pk, owner=request.user)
+    form = BlogPostForm(
+        request.POST if request.method == 'POST' else None,
         instance=record)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, '修改已保存。')
+        return redirect(record)
+    return render(request, 'blogs/edit_post.html',
+                  {'form': form, 'post': record})
 \end{lstlisting}
-只有取到当前用户拥有的文章，才会绑定表单。POST保存成功后重定向到详情页，
-避免刷新再次提交。所有写入表单包含CSRF令牌，退出也使用POST。
+
+未登录时，装饰器将请求转到登录页。已登录但作者不匹配时，查询返回 404，
+后面的表单代码不会执行。保存成功后，浏览器回到该文章的详情页。
 
 \newpage
 \section{Results}
-\subsection{匿名阅读与后台示例}
-创建course\_admin超级用户和reader普通用户。初始化脚本启用CSRF检查，
-登录真实Django管理视图，并通过管理添加表单提交两篇短文。
-两次添加均返回302，数据库中也存在对应的admin添加日志。
-\file{evidence/demo_setup.json}保存了文章ID、标题、作者与日志核对结果。
+\subsection{后台发文与首页排序}
+在空数据库中，\texttt{seed\_demo} 创建超级用户 \texttt{course\_admin}，
+登录管理站点并提交两次添加表单。两次请求均返回 302，后台日志中有两条新增记录。
+图 1 是未登录时的首页，较早发布的文章排在前面。
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth,trim=80bp 10bp 80bp 0bp,clip]{figures/home.jpg}
-\caption{实际浏览器中的匿名首页。截图时有两篇初始文章，未登录仍能阅读列表和详情。}
+\includegraphics[width=0.93\linewidth]{figures/home.jpg}
+\caption{两篇示例短文的发布日期设为 12 月 14 日，时间分别为 09:00 和 10:30。}
 \end{figure}
 
-首页与详情保持公开。实际浏览器测试又新增并修改了第三篇文章，退出登录后仍能阅读。
-
-\newpage
-\subsection{登录后发布文章}
-在浏览器以course\_admin登录后，进入独立的发布页面，输入标题和正文。
-提交后跳转到详情页并显示“文章已发布。”，新文章ID为3。
-作者来自当前会话，表单没有可修改的作者字段。
+\subsection{在浏览器中发布和修改}
+登录作者账号后，填写标题和正文并发布第三篇文章。再打开这篇文章的编辑页，
+在原题后加上“（已更新）”。提交后页面提示修改成功，文章编号仍为 3。
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.95\linewidth,trim=155bp 30bp 155bp 80bp,clip]{figures/new.jpg}
-\caption{实际填写的发布表单。截图裁去部分页边，保留标题、正文和提交按钮。}
+\includegraphics[width=0.48\linewidth,trim=235bp 625bp 655bp 205bp,clip]{figures/new.jpg}
+\hfill
+\includegraphics[width=0.48\linewidth,trim=235bp 625bp 655bp 205bp,clip]{figures/edit.jpg}
+\caption{发布表单（左）与编辑表单（右）的标题区域。完整截图保存在仓库中。}
 \end{figure}
 
-发布后，首页能按最新时间显示该记录。空标题、空正文和超过200字符的标题会留在表单页，
-显示验证错误且不会写入数据库。对于没有CSRF令牌的写入请求，服务器返回403。
-登录页面保留站内next路径，登录完成后可以继续进入原先请求的发布页面。
-
 \newpage
-\subsection{作者修改与另一账号验证}
-浏览器打开该文章的编辑入口，表单预填原有内容。标题修改为
-“一次完整的博客功能检查（已更新）”后提交，页面显示“修改已保存。”。
-创建时间和作者字段均不在编辑表单内。
+\subsection{不同账号的访问结果}
+退出作者账号，使用普通账号 \texttt{reader} 打开同一篇文章。正文可读，页面没有编辑入口。
+直接访问 \file{/posts/3/edit/} 时返回 404。另用测试客户端发送带有效 CSRF 令牌的请求，
+检查其他用户能否直接提交修改。下表汇总了 13 步请求的结果。
 
-\begin{figure}[H]\centering
-\includegraphics[width=0.95\linewidth,trim=155bp 30bp 155bp 80bp,clip]{figures/edit.jpg}
-\caption{作者的独立编辑页面及修改后的标题。保存后重定向回原文章详情页。}
-\end{figure}
-
-随后退出作者账号，登录reader。reader能正常阅读同一篇文章，页面不显示编辑入口。
-直接访问\file{/posts/3/edit/}时，实际页面显示404和“这个页面无法访问。”。
-HTTP验证脚本还发送了带有效CSRF令牌的越权POST请求；响应同样是404，正文没有变化。
-这说明限制来自服务器的归属检查，而不只是隐藏按钮。
-
-\newpage
-\subsection{自动检查与完整请求流程}
-\texttt{python manage.py test blogs --verbosity 2}实际运行25项测试，全部通过，
-系统检查为0个问题，迁移检查没有检测到遗漏变更。
-测试覆盖公开阅读、排序、表单验证、作者绑定、越权访问、CSRF、文本转义、账号流程和管理添加记录。
-
-\noindent\begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
-实际请求 & HTTP状态 & 核对结果\\\midrule
-未登录访问首页、详情 & 200、200 & 可公开阅读\\
-未登录进入发布页面 & 302 & 转向登录\\
-作者打开发布页、提交文章 & 200、302 & 创建成功\\
-作者打开编辑页、保存修改 & 200、302 & 修改成功\\
-另一账号阅读文章 & 200 & 仍可阅读\\
-另一账号编辑GET、POST & 404、404 & 正文未改变\\
-写入请求缺少CSRF令牌 & 403 & 拒绝写入\\
-POST退出、退出后阅读 & 302、200 & 退出后仍可阅读\\\bottomrule
+\medskip
+\noindent\begin{tabularx}{\linewidth}{@{}l l X@{}}\toprule
+操作 & HTTP 状态码 & 检查结果\\\midrule
+访客打开首页、详情页 & 200、200 & 均可阅读\\
+访客进入发布页 & 302 & 跳转到登录页\\
+作者打开发布页、提交 & 200、302 & 新文章归当前用户所有\\
+作者打开编辑页、保存 & 200、302 & 标题和正文已更新\\
+另一账号阅读文章 & 200 & 可以看到更新后的内容\\
+另一账号打开编辑页、提交 & 404、404 & 标题和正文均未改变\\
+提交时缺少 CSRF 令牌 & 403 & 拒绝写入\\
+作者退出、再次阅读 & 302、200 & 退出后仍可阅读\\\bottomrule
 \end{tabularx}
 
-完整HTTP脚本验证了13步请求。其临时文章和会话变更在事务结束时回滚，
-避免重复执行污染示例数据；截图来自另一次真实浏览器操作。
-结果分别保存在\file{evidence/http_workflow.json}和\file{evidence/browser_workflow.json}。
+\medskip
+26 项自动化测试全部通过。其中一项在非作者提交时监测表单构造函数，确认它没有被调用。
+另一项专门让后入库的文章具有更早的发布时间，验证首页按时间排列。
 
 \section{Discussion}
-这次实现中容易混淆的是“需要登录”和“拥有这篇文章”。登录只能确认身份，
-不能代替文章归属检查。因此，编辑视图把当前用户作为检索条件，并在绑定POST数据之前执行。
-测试中即使超级用户从公开编辑URL访问他人的文章，也会被拒绝；管理站点也按作者限制修改范围。
+\noindent\textbf{排序与权限。} 初版首页沿用了博客常见的“最新在前”。对照题目中的
+“chronological order” 后，列表改为从早到晚。只用两篇依次发布的短文检查，
+容易遗漏把编号当作发布时间的错误，因此还需要让编号顺序和发布时间顺序不一致。
 
-另一个重点是区分阅读权限与写入权限。若首页按当前用户过滤，会把题目要求的公开博客变成私人日志。
-本实现只在修改操作中限制作者，列表和详情保持公开。
-模板转义、CSRF保护和POST退出沿用Django的标准机制，避免只靠前端按钮进行限制。
+\medskip
+登录只能确认操作者的身份。即使页面隐藏了编辑按钮，读者仍可以直接访问编辑地址。
+因此，验证权限时既要检查响应码，也要重新读取数据库，确认被拒绝的请求没有改动原文。
+首页目前一次读取所有文章。数据量较大时，可以按原有顺序分页。
 
-本项目完成了模型、迁移、路由、表单、账号页面、黑白样式及权限测试。
-当前使用本地SQLite和开发服务器，尚未实现检索、分页或公开部署。
-后续可在保留现有权限测试的前提下增加这些功能。
+\medskip
+\noindent\textbf{本人贡献。} 我对照畅课上的说明核对了作业要求，检查了 GitHub 中的项目目录和实验报告，
+并对仓库的分目录整理、报告格式和日期标注提出了修改意见。
 
+\medskip
+\noindent\textbf{复现方法。} 在项目目录安装依赖、完成数据库迁移后，在空库中执行以下命令。
+测试结果分别记录在 \file{evidence/} 目录的测试日志和 \file{http_workflow.json} 中。
 \begin{lstlisting}
-python -m pip install -r requirements.txt
-python manage.py migrate
-python manage.py seed_demo
-python manage.py runserver
+python manage.py seed_demo --post-date 2026-12-14
 python manage.py test blogs --verbosity 2
 python verify_demo.py
 \end{lstlisting}
-材料来源为课程讲义第60页的19-1、19-5，以及Django官方认证文档。
-运行环境为Python 3.10.8、Django 5.2.20、SQLite、Windows。
-\noindent 仓库：\url{https://github.com/travisyu870-bot/python-project/tree/main/project3}
+
+\noindent\textbf{项目代码与验证记录}\par
+\noindent{\small\url{https://github.com/travisyu870-bot/python-project/tree/main/project3}}
 
 \newpage
 
