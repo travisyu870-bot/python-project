@@ -1,0 +1,301 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+% This template can be modified according to the specific requirements of your experiment or project.
+% Produced by: Chao Fan and Kewei Ou, AI School of SZU
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+\IfFileExists{fonts/NotoSerifCJKsc-Regular.otf}{%
+\setCJKmainfont{NotoSerifCJKsc-Regular.otf}[Path=fonts/,AutoFakeBold=2]%
+}{\setCJKmainfont{Noto Serif CJK SC}[AutoFakeBold=2]} % 设置中文字体（Overleaf自带Noto字体）
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{graphicx}    % 插入图片
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线等图形
+\usetikzlibrary{calc}    % 坐标计算
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H]参数）
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告} % 左侧页眉文字
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+
+\usepackage{amsmath,array,tabularx,booktabs,listings}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Django博客与权限控制实验报告},pdfauthor={俞亚楠}}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,breaklines=true,showstringspaces=false}
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+    
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{Django博客与权限控制}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能（IEEE02班）}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{俞亚楠}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025280566}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年12月16日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月16日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+% Experiment Objectives
+
+
+
+\section{Objectives}
+完成课程讲义第60页的19-1 Blog和19-5 Protected Blog：建立Blog项目、blogs应用，
+在管理站点添加两篇短文，并实现文章的公开阅读、登录发布和作者编辑。
+重点检查归属校验是否发生在处理编辑表单之前，以及其他账号的请求是否会改变文章。
+
+\section{Overview}
+项目使用Django 5.2.20和SQLite。URL把请求交给视图，视图通过ORM读取或保存BlogPost，
+再由模板生成页面。文章按发布时间倒序排列，同一时刻按主键倒序，保证显示顺序稳定。
+首页与详情页展示全部公开文章，写入操作需要登录。
+
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+字段 & 用途\\\midrule
+title & 最长200字符的文章标题\\
+text & 文章正文，模板显示时转义HTML\\
+date\_added & 创建时自动保存的发布时间\\
+owner & 指向Django用户的外键，记录文章作者\\\bottomrule
+\end{tabularx}
+
+\section{Implementations}
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+路径 & 行为\\\midrule
+\file{/}、\file{/posts/<id>/} & 公开列表与详情\\
+\file{/posts/new/} & 独立发布页面，验证后由服务器填写作者\\
+\file{/posts/<id>/edit/} & 独立编辑页面，先按ID及当前用户检索文章\\
+\file{/accounts/} & 注册、登录和POST退出\\
+\file{/admin/} & 超级用户管理自己的文章\\\bottomrule
+\end{tabularx}
+
+发布与编辑共用只含title、text的ModelForm，但使用不同视图、URL和模板。
+客户端提交owner字段不会改变作者。编辑视图的关键顺序为：
+\begin{lstlisting}
+@login_required
+def edit_post(request, pk):
+    record = get_object_or_404(BlogPost, pk=pk,
+                              owner=request.user)
+    form = BlogPostForm(request.POST
+        if request.method == 'POST' else None,
+        instance=record)
+\end{lstlisting}
+只有取到当前用户拥有的文章，才会绑定表单。POST保存成功后重定向到详情页，
+避免刷新再次提交。所有写入表单包含CSRF令牌，退出也使用POST。
+
+\newpage
+\section{Results}
+\subsection{匿名阅读与后台示例}
+创建course\_admin超级用户和reader普通用户。初始化脚本启用CSRF检查，
+登录真实Django管理视图，并通过管理添加表单提交两篇短文。
+两次添加均返回302，数据库中也存在对应的admin添加日志。
+\file{evidence/demo_setup.json}保存了文章ID、标题、作者与日志核对结果。
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,trim=80bp 10bp 80bp 0bp,clip]{figures/home.jpg}
+\caption{实际浏览器中的匿名首页。截图时有两篇初始文章，未登录仍能阅读列表和详情。}
+\end{figure}
+
+首页与详情保持公开。实际浏览器测试又新增并修改了第三篇文章，退出登录后仍能阅读。
+
+\newpage
+\subsection{登录后发布文章}
+在浏览器以course\_admin登录后，进入独立的发布页面，输入标题和正文。
+提交后跳转到详情页并显示“文章已发布。”，新文章ID为3。
+作者来自当前会话，表单没有可修改的作者字段。
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth,trim=155bp 30bp 155bp 80bp,clip]{figures/new.jpg}
+\caption{实际填写的发布表单。截图裁去部分页边，保留标题、正文和提交按钮。}
+\end{figure}
+
+发布后，首页能按最新时间显示该记录。空标题、空正文和超过200字符的标题会留在表单页，
+显示验证错误且不会写入数据库。对于没有CSRF令牌的写入请求，服务器返回403。
+登录页面保留站内next路径，登录完成后可以继续进入原先请求的发布页面。
+
+\newpage
+\subsection{作者修改与另一账号验证}
+浏览器打开该文章的编辑入口，表单预填原有内容。标题修改为
+“一次完整的博客功能检查（已更新）”后提交，页面显示“修改已保存。”。
+创建时间和作者字段均不在编辑表单内。
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth,trim=155bp 30bp 155bp 80bp,clip]{figures/edit.jpg}
+\caption{作者的独立编辑页面及修改后的标题。保存后重定向回原文章详情页。}
+\end{figure}
+
+随后退出作者账号，登录reader。reader能正常阅读同一篇文章，页面不显示编辑入口。
+直接访问\file{/posts/3/edit/}时，实际页面显示404和“这个页面无法访问。”。
+HTTP验证脚本还发送了带有效CSRF令牌的越权POST请求；响应同样是404，正文没有变化。
+这说明限制来自服务器的归属检查，而不只是隐藏按钮。
+
+\newpage
+\subsection{自动检查与完整请求流程}
+\texttt{python manage.py test blogs --verbosity 2}实际运行25项测试，全部通过，
+系统检查为0个问题，迁移检查没有检测到遗漏变更。
+测试覆盖公开阅读、排序、表单验证、作者绑定、越权访问、CSRF、文本转义、账号流程和管理添加记录。
+
+\noindent\begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
+实际请求 & HTTP状态 & 核对结果\\\midrule
+未登录访问首页、详情 & 200、200 & 可公开阅读\\
+未登录进入发布页面 & 302 & 转向登录\\
+作者打开发布页、提交文章 & 200、302 & 创建成功\\
+作者打开编辑页、保存修改 & 200、302 & 修改成功\\
+另一账号阅读文章 & 200 & 仍可阅读\\
+另一账号编辑GET、POST & 404、404 & 正文未改变\\
+写入请求缺少CSRF令牌 & 403 & 拒绝写入\\
+POST退出、退出后阅读 & 302、200 & 退出后仍可阅读\\\bottomrule
+\end{tabularx}
+
+完整HTTP脚本验证了13步请求。其临时文章和会话变更在事务结束时回滚，
+避免重复执行污染示例数据；截图来自另一次真实浏览器操作。
+结果分别保存在\file{evidence/http_workflow.json}和\file{evidence/browser_workflow.json}。
+
+\section{Discussion}
+这次实现中容易混淆的是“需要登录”和“拥有这篇文章”。登录只能确认身份，
+不能代替文章归属检查。因此，编辑视图把当前用户作为检索条件，并在绑定POST数据之前执行。
+测试中即使超级用户从公开编辑URL访问他人的文章，也会被拒绝；管理站点也按作者限制修改范围。
+
+另一个重点是区分阅读权限与写入权限。若首页按当前用户过滤，会把题目要求的公开博客变成私人日志。
+本实现只在修改操作中限制作者，列表和详情保持公开。
+模板转义、CSRF保护和POST退出沿用Django的标准机制，避免只靠前端按钮进行限制。
+
+本项目完成了模型、迁移、路由、表单、账号页面、黑白样式及权限测试。
+当前使用本地SQLite和开发服务器，尚未实现检索、分页或公开部署。
+后续可在保留现有权限测试的前提下增加这些功能。
+
+\begin{lstlisting}
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+python manage.py test blogs --verbosity 2
+python verify_demo.py
+\end{lstlisting}
+材料来源为课程讲义第60页的19-1、19-5，以及Django官方认证文档。
+运行环境为Python 3.10.8、Django 5.2.20、SQLite、Windows。
+\noindent 仓库：\url{https://github.com/travisyu870-bot/python-project/tree/main/project3}
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+% 绘制正文外框（包含批阅区域）
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick] 
+    ($(current page.north west)+(2cm,-3cm)$) 
+    rectangle 
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+% 批阅区
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+% 备注部分
+\noindent \textbf{备注：}
+
+% 框外的注释
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
+
+\end{document}
