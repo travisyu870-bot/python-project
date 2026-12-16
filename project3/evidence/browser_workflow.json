@@ -1,0 +1,14 @@
+{
+  "base_url": "http://127.0.0.1:8765/",
+  "anonymous_home": "Two initial posts visible with login and register links",
+  "author_login": "course_admin",
+  "created_post_id": 3,
+  "created_title": "一次完整的博客功能检查",
+  "edited_title": "一次完整的博客功能检查（已更新）",
+  "edit_confirmation": "修改已保存。",
+  "other_account": "reader",
+  "other_account_can_read": true,
+  "other_account_edit_page": "404 · 这个页面无法访问。",
+  "final_state": "Signed out on public home page; three posts visible",
+  "screenshots": ["screenshots/home.jpg", "screenshots/new.jpg", "screenshots/edit.jpg"]
+}

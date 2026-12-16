@@ -1,0 +1,7 @@
+{% extends 'blogs/form_layout.html' %}
+{% block title %}编辑文章 · 学习手记{% endblock %}
+{% block eyebrow %}继续完善这篇记录{% endblock %}
+{% block heading %}编辑文章{% endblock %}
+{% block submit_label %}保存修改{% endblock %}
+{% block cancel_url %}{{ post.get_absolute_url }}{% endblock %}
+{% block back_url %}{{ post.get_absolute_url }}{% endblock %}

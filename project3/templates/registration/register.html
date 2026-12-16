@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}注册 · 学习手记{% endblock %}
+{% block content %}
+<section class="auth-panel">
+  <div class="eyebrow">从第一篇开始</div><h1>创建你的账号。</h1><p class="muted">用自己的账号保存文章，随时回来继续写。</p>
+  <form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}</div>{% endfor %}
+    <button class="button full" type="submit">注册并登录</button>
+  </form><p class="auth-switch">已经有账号？<a href="{% url 'login' %}">前往登录</a></p>
+</section>
+{% endblock %}

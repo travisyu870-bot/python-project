@@ -1,0 +1,74 @@
+{
+  "django": "5.2.20",
+  "checks": [
+    {
+      "step": "signed_out_home",
+      "http_status": 200,
+      "expected": 200
+    },
+    {
+      "step": "signed_out_read",
+      "http_status": 200,
+      "expected": 200
+    },
+    {
+      "step": "signed_out_add_requires_login",
+      "http_status": 302,
+      "expected": 302
+    },
+    {
+      "step": "author_add_form",
+      "http_status": 200,
+      "expected": 200
+    },
+    {
+      "step": "author_create",
+      "http_status": 302,
+      "expected": 302
+    },
+    {
+      "step": "author_edit_form",
+      "http_status": 200,
+      "expected": 200
+    },
+    {
+      "step": "author_save_edit",
+      "http_status": 302,
+      "expected": 302
+    },
+    {
+      "step": "another_user_read",
+      "http_status": 200,
+      "expected": 200
+    },
+    {
+      "step": "another_user_edit_get_denied",
+      "http_status": 404,
+      "expected": 404
+    },
+    {
+      "step": "another_user_edit_post_denied",
+      "http_status": 404,
+      "expected": 404
+    },
+    {
+      "step": "missing_csrf_rejected",
+      "http_status": 403,
+      "expected": 403
+    },
+    {
+      "step": "post_logout",
+      "http_status": 302,
+      "expected": 302
+    },
+    {
+      "step": "after_logout_read",
+      "http_status": 200,
+      "expected": 200
+    }
+  ],
+  "all_passed": true,
+  "non_owner_content_unchanged": true,
+  "temporary_mutations_rolled_back": true,
+  "sample_posts_after_checks": 2
+}

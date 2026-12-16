@@ -1,0 +1,14 @@
+Command: python manage.py test blogs --verbosity 2 --no-color
+Captured final output (earlier per-test lines were streamed to the terminal):
+ok
+test_signed_in_reader_still_sees_every_users_posts (blogs.tests.BlogWorkflowTests) ... ok
+test_superuser_does_not_bypass_public_edit_owner_check (blogs.tests.BlogWorkflowTests) ... ok
+test_title_max_length_is_validated (blogs.tests.BlogWorkflowTests) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 4.193s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).

@@ -1,0 +1,24 @@
+{
+  "admin_login_response": 302,
+  "posts": [
+    {
+      "id": 1,
+      "title": "把一个功能拆成几个小问题",
+      "owner": "course_admin",
+      "admin_add_response": 302,
+      "admin_add_log": true
+    },
+    {
+      "id": 2,
+      "title": "理解登录和文章归属",
+      "owner": "course_admin",
+      "admin_add_response": 302,
+      "admin_add_log": true
+    }
+  ],
+  "accounts": [
+    "course_admin",
+    "reader"
+  ],
+  "transport": "Django HTTP client with CSRF checks; real admin login/add views"
+}

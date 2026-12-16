@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{% block cancel_url %}{% url 'blogs:index' %}{% endblock %}">← 返回</a>
+<section class="editor">
+  <div class="eyebrow">{% block eyebrow %}一段新的记录{% endblock %}</div>
+  <h1>{% block heading %}写文章{% endblock %}</h1>
+  <p class="muted">写下值得记住的内容，发布后所有读者都能阅读。</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}</div>{% endfor %}
+    <div class="form-actions"><button class="button" type="submit">{% block submit_label %}发布文章{% endblock %}</button><a href="{% block back_url %}{% url 'blogs:index' %}{% endblock %}">取消</a></div>
+  </form>
+</section>
+{% endblock %}

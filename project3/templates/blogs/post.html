@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }} · 学习手记{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'blogs:index' %}">← 返回文章列表</a>
+<article class="article-detail">
+  <div class="post-meta"><span>{{ post.owner.username }}</span><time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:'Y年m月d日 H:i' }}</time></div>
+  <h1>{{ post.title }}</h1>
+  <div class="article-body">{{ post.text|linebreaks }}</div>
+  {% if user == post.owner %}<div class="detail-actions"><a class="button secondary" href="{% url 'blogs:edit_post' post.pk %}">编辑这篇文章</a></div>{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow">记录 / 思考 / 积累</div>
+  <h1>让学习留下痕迹。</h1>
+  <p>记录学习中的问题、尝试和收获。每一次回看，都是新的开始。</p>
+  {% if user.is_authenticated %}<a class="button" href="{% url 'blogs:new_post' %}">写一篇新文章 <span aria-hidden="true">↗</span></a>
+  {% else %}<a class="button" href="{% url 'login' %}?next={% url 'blogs:new_post' %}">登录后写文章 <span aria-hidden="true">↗</span></a>{% endif %}
+</section>
+<section aria-labelledby="latest">
+  <div class="section-heading"><h2 id="latest">最新文章</h2><span>{{ posts|length }} 篇记录 · 按发布时间倒序</span></div>
+  {% for post in posts %}
+    <article class="post-card">
+      <div class="post-meta"><span>{{ post.owner.username }}</span><time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:'Y年m月d日 H:i' }}</time></div>
+      <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+      <div class="excerpt">{{ post.text|truncatechars:180|linebreaksbr }}</div>
+      <div class="post-actions"><a href="{{ post.get_absolute_url }}">阅读全文 <span aria-hidden="true">→</span></a>{% if user == post.owner %}<a href="{% url 'blogs:edit_post' post.pk %}">编辑文章</a>{% endif %}</div>
+    </article>
+  {% empty %}<div class="empty"><h3>第一篇记录，从这里开始。</h3><p>暂时还没有文章，登录后就可以发布。</p></div>{% endfor %}
+</section>
+{% endblock %}
